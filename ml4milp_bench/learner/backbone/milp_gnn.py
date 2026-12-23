@@ -18,7 +18,7 @@ Supports two modes:
       Returns: (Tensor [total_ivars], Tensor [total_cvars])
 
 Optionally injects a sinusoidal time embedding per layer (use_time_emb=True)
-for compatibility with flow-matching / diffusion methods (e.g. FMIP).
+for compatibility with FMIP and DDIM.
 """
 
 import math

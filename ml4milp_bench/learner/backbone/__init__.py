@@ -9,11 +9,11 @@ from ml4milp_bench.learner.backbone.milp_gnn_icc import (
     IntraConstraintCompetitiveLayer,
     MILPICCGNN,
 )
-from ml4milp_bench.learner.backbone.milp_gnn_diffusion import (
+from ml4milp_bench.learner.backbone.milp_gnn_ddim import (
     GuidedConditionalDecoder,
     GuidedDenoiser,
     MILPEmbeddingEncoder,
-    MILPGuidedDiffusionBackbone,
+    MILPGuidedDDIMBackbone,
     QuickGELU,
     ResidualAttentionBlock,
     SolutionEncoder,
@@ -26,5 +26,5 @@ __all__ = [
     "IntraConstraintCompetitiveLayer", "MILPICCGNN",
     "QuickGELU", "ResidualAttentionBlock", "MILPEmbeddingEncoder",
     "SolutionEncoder", "GuidedDenoiser", "GuidedConditionalDecoder",
-    "MILPGuidedDiffusionBackbone",
+    "MILPGuidedDDIMBackbone",
 ]

@@ -87,7 +87,7 @@ def _select_best_candidate(
     if len(feasible) > 0:
         best_idx = feasible[int(np.argmin(obj[feasible]))]
     elif infeasible_selection == "merit":
-        # Original Table 2 fallback when the sample pool has no feasible assignment.
+        # Penalize constraint violations when no candidate is feasible.
         merit = obj + float(merit_penalty) * viol
         best_idx = int(np.argmin(merit))
     else:

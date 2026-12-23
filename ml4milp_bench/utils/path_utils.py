@@ -29,6 +29,14 @@ _SOLPOOL_DIR_KEYS = (
 _OPTIONAL_PATH_KEYS = ("CKPT_PATH",)
 
 
+def ddim_checkpoint_path(task: str, root: str | Path = ".") -> str:
+    """Prefer the DDIM layout and accept the original Hugging Face filenames."""
+    name = task.lower()
+    path = Path(f"ckpt/ddim/ddim_{name}.ckpt")
+    original = Path(f"ckpt/diffusion/diffusion_{name}.ckpt")
+    return str(original if not (Path(root) / path).is_file() and (Path(root) / original).is_file() else path)
+
+
 def _format_script_name(context: Mapping[str, Any]) -> str:
     script = context.get("__file__")
     return str(script) if script else "current script"

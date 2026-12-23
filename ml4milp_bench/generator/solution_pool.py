@@ -81,7 +81,7 @@ class SolutionPoolGenerator:
     """
     Offline feasible-solution-pool collector for MILP instances.
 
-    The Gurobi path follows the KDD'24 Guided Diffusion data-generation logic:
+    The Gurobi path follows the data generation procedure of Zeng et al. (KDD 2024).
     PoolSolutions, PoolSearchMode=2, MIPGap, TimeLimit, Threads, then iterate
     SolutionNumber and read Xn / PoolObjVal. SCIP is provided as a compatible
     fallback using limits/maxsol and getSols().

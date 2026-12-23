@@ -48,7 +48,7 @@ class _FirstSolAfterPresolveHandler(Eventhdlr):
 
 
 class ScipHeuristicSolver(ScipSolver):
-    """SCIP initial-solution heuristic baseline from KDD'24 Guided Diffusion.
+    """SCIP initial-solution heuristic baseline from Zeng et al. (KDD 2024).
 
     The paper does not use SCIP's final incumbent after a full time limit as
     the heuristic baseline. It reports the first solution produced by

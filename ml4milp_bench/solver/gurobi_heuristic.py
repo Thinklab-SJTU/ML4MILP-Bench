@@ -11,8 +11,8 @@ from ml4milp_bench.utils.type_utils import SOLVER_TYPE
 class GurobiHeuristicSolver(GurobiSolver):
     """Gurobi root-node heuristic solver (NodeLimit=0).
 
-    Replicates the "Gurobi heuristic" baseline from KDD'24 Guided Diffusion
-    paper: set NodeLimit=0 so Gurobi only runs primal heuristics at the root
+    Replicates the "Gurobi heuristic" baseline from Zeng et al. (KDD 2024).
+    Set NodeLimit=0 so Gurobi only runs primal heuristics at the root
     node (no branch-and-bound tree expansion), yielding a heuristic solution
     within a short wall-clock time.
     """

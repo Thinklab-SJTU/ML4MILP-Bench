@@ -138,7 +138,7 @@ class MILPDataset(torch.utils.data.Dataset):
 
 class MILPSolutionPoolDataset(MILPDataset):
     """
-    Dataset wrapper with KDD'24 Guided Diffusion-style solution-pool sampling.
+    Dataset wrapper with KDD'24 Guided DDIM-style solution-pool sampling.
 
     Each ``__getitem__`` samples one solution from ``instance_name.pool.npz`` and
     exposes it through ``inst.ref_sol``. The instance object is shallow-copied so

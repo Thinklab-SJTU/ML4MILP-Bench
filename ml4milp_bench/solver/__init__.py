@@ -5,10 +5,10 @@ from .copt import CoptSolver
 from .copt_heuristic import CoptHeuristicSolver
 from .conpas import MILPConPaSSolver
 from .diffilo import MILPDiffILOSolver
-from .dmip import MILPDMIPSolver
+from .ddim import MILPDDIMSolver
 from .fmip import MILPFMIPSolver
 from .unls import MILPUNLSSolver
-from .guided_diffusion import MILPGuidedDiffusionSolver
+from .guided_ddim import MILPGuidedDDIMSolver
 from .optfm import MILPOPTFMGBDTSolver, MILPOPTFMSolver
 from .gurobi import GurobiSolver
 from .gurobi_heuristic import GurobiHeuristicSolver
@@ -29,10 +29,10 @@ __all__ = [
     "CoptHeuristicSolver",
     "MILPConPaSSolver",
     "MILPDiffILOSolver",
-    "MILPDMIPSolver",
+    "MILPDDIMSolver",
     "MILPFMIPSolver",
     "MILPUNLSSolver",
-    "MILPGuidedDiffusionSolver",
+    "MILPGuidedDDIMSolver",
     "MILPOPTFMSolver",
     "MILPOPTFMGBDTSolver",
     "MILPPredictSearchSLSolver",

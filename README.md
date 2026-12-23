@@ -1,49 +1,55 @@
-<h1 align="center">ML4MILP-Bench</h1>
+# ML4MILP-Bench
 
-<p align="center">
-  <a href="paper_preview.pdf"><strong>Unify ML4MILP: Disentangle, Recombine, and Reevaluate to Benchmark Neural Primal Heuristics with Solver-Backed Search</strong></a>
-</p>
+Official implementation of our **ICLR 2027** paper [**Unify ML4MILP: Disentangle, Recombine, and Reevaluate to Benchmark Neural Primal Heuristics with Solver-Backed Search**](https://openreview.net/forum?id=sksqZDvupj).
 
-<p align="center">
-  <a href="paper_preview.pdf"><img alt="ICLR 2027" src="https://img.shields.io/badge/ICLR-2027-26476a"></a>
-  <a href="paper_preview.pdf"><img alt="Paper preview" src="https://img.shields.io/badge/Paper-Preview-b31b1b"></a>
-  <a href="https://huggingface.co/datasets/ML4CO/ML4MILP-Bench"><img alt="Hugging Face datasets" src="https://img.shields.io/badge/Hugging_Face-Datasets-ffca38"></a>
-  <a href="https://huggingface.co/ML4CO/ML4MILP-Bench"><img alt="Hugging Face checkpoints" src="https://img.shields.io/badge/Hugging_Face-Checkpoints-ffca38"></a>
-</p>
+[![ICLR 2027](https://img.shields.io/badge/ICLR-2027-26476a)](https://openreview.net/pdf?id=sksqZDvupj)
+[![Paper preview](https://img.shields.io/badge/Paper-Preview-b31b1b)](paper_preview.pdf)
+[![Datasets](https://img.shields.io/badge/Hugging_Face-Datasets-ffca38)](https://huggingface.co/datasets/ML4CO/ML4MILP-Bench)
+[![Checkpoints](https://img.shields.io/badge/Hugging_Face-Checkpoints-ffca38)](https://huggingface.co/ML4CO/ML4MILP-Bench)
 
-<p align="center">
-  <a href="https://wzever.github.io/"><strong>Wenzheng Pan</strong></a><sup>1,2</sup> ·
-  <strong>Qing Zeng</strong><sup>1</sup> · <strong>Xintong Jiang</strong><sup>1</sup> ·
-  <strong>Jiaxi Liu</strong><sup>1</sup> · <a href="https://heatingma.github.io/"><strong>Jiale Ma</strong></a><sup>1,2</sup> ·
-  <strong>Yang Li</strong><sup>1,2</sup> · <strong>Mingquan Feng</strong><sup>1,*</sup>
-</p>
-<p align="center">
-  <sup>1</sup> Shanghai Jiao Tong University &nbsp; · &nbsp; <sup>2</sup> Shanghai Innovation Institute<br>
-  <sup>*</sup> Corresponding author <a href="mailto:fengmingquan@sjtu.edu.cn">fengmingquan@sjtu.edu.cn</a>
-</p>
+[**Wenzheng Pan**](https://wzever.github.io/) · **Qing Zeng** · **Xintong Jiang** · **Jiaxi Liu** · [**Jiale Ma**](https://heatingma.github.io/) · **Yang Li** · **Mingquan Feng**<sup>✉</sup>
 
-<p align="center">
-  <a href="#installation">Installation</a> · <a href="#data-and-checkpoints">Downloads</a> ·
-  <a href="#reproduce-table-2">Table 2</a> · <a href="#training">Training</a> · <a href="#citation">Citation</a>
-</p>
+<sup>✉</sup> Corresponding author [fengmingquan@sjtu.edu.cn](mailto:fengmingquan@sjtu.edu.cn)
 
-This is the official implementation of our **ICLR 2027** paper. The [paper preview](paper_preview.pdf) is available for early readers.
+[Methods](#benchmarked-methods) · [Installation](#installation) · [Downloads](#data-and-checkpoints) · [Training](#training) · [Evaluation](#evaluation) · [Search performance](#search-performance) · [Citation](#citation)
 
-## What does the learner contribute?
+## Overview
 
-A neural primal heuristic can produce a strong solution even when its initial predictions violate many constraints. ML4MILP-Bench lets you measure each stage separately and recombine the same components under controlled budgets.
+How much of a neural primal heuristic's performance comes from the neural network? ML4MILP-Bench separates three stages so you can change one component while keeping the others fixed.
 
-| Stage | Input and output | Components |
+1. The **learner** scores individual variables from the constraint–variable graph.
+2. The **enforcer** turns scores into an assignment by rounding, sampling or solver-backed search.
+3. The **refiner** starts from a feasible assignment and tries to improve its objective within a time budget.
+
+[![Figure 1. ML4MILP-Bench represents a MILP as a bipartite graph, scores variables, constructs an assignment and refines a feasible solution.](assets/fig1_framework.png)](assets/fig1_framework.png)
+
+**Figure 1.** The ML4MILP-Bench framework. The [methods below](#benchmarked-methods) list the components evaluated in this release.
+
+## Benchmarked methods
+
+Each method links to its implementation. The last column links to the original paper or to the definition of a baseline introduced in this benchmark.
+
+| Stage | Method | Original paper or benchmark definition |
 | --- | --- | --- |
-| [Learner](ml4milp_bench/learner) | A constraint–variable graph becomes a score for each variable. | Base-SL, PS-SL, ConPaS, CoCo, OPTFM, DiffILO, DDIM, FMIP |
-| [Enforcer](ml4milp_bench/enforcer) | Scores become a complete assignment. | Rounding, Bernoulli sampling, Predict-and-Search, Neural Diving, PMVB, Apollo |
-| [Refiner](ml4milp_bench/refiner) | A feasible incumbent is improved within a time budget. | Warm start, local branching, large neighborhood search |
+| Learner | [Base-SL](ml4milp_bench/learner/model/vanilla_sl.py) | [Individual solution supervision, §2.3](paper_preview.pdf#page=4) |
+| Learner | [PS-SL](ml4milp_bench/learner/model/ps_sl.py) | Han et al. · [A GNN-guided Predict-and-Search Framework for Mixed-Integer Linear Programming](https://openreview.net/pdf?id=pHMpgT5xWaE) · ICLR 2023 |
+| Learner | [ConPaS](ml4milp_bench/learner/model/conpas.py) | Huang et al. · [Contrastive Predict-and-Search for Mixed Integer Linear Programs](https://openreview.net/pdf?id=zatLnLvbs8) · ICML 2024 |
+| Learner | [CoCo-MILP](ml4milp_bench/learner/model/coco_milp.py) | Pu et al. · [CoCo-MILP: Inter-Variable Contrastive and Intra-Constraint Competitive MILP Solution Prediction](https://doi.org/10.1609/aaai.v40i29.39675) · AAAI 2026 |
+| Learner | [OPTFM](ml4milp_bench/learner/model/optfm.py) | Yuan et al. · [OPTFM: A Scalable Multi-View Graph Transformer for Hierarchical Pre-Training in Combinatorial Optimization](https://openreview.net/pdf?id=24tuzE5KZc) · NeurIPS 2025 |
+| Learner | [DiffILO](ml4milp_bench/learner/model/diffilo.py) | Geng et al. · [Differentiable Integer Linear Programming](https://openreview.net/pdf?id=FPfCUJTsCn) · ICLR 2025 |
+| Learner | [DDIM](ml4milp_bench/learner/model/ddim.py) | Zeng et al. · [Effective Generation of Feasible Solutions for Integer Programming via Guided Diffusion](https://doi.org/10.1145/3637528.3671783) · KDD 2024 |
+| Learner | [FMIP](ml4milp_bench/learner/model/fmip.py) | Li et al. · [FMIP: Joint Continuous-Integer Flow for Mixed-Integer Linear Programming](https://openreview.net/pdf?id=kyvW6S0u3z) · ICLR 2026 |
+| Enforcer | [Rounding](ml4milp_bench/enforcer/rounding.py) | [Threshold rounding, §2.4](paper_preview.pdf#page=5) |
+| Enforcer | [Sampling](ml4milp_bench/enforcer/sampling.py) | [Feasibility-first sampling, §2.4](paper_preview.pdf#page=5) |
+| Enforcer | [Predict-and-Search (PS)](ml4milp_bench/enforcer/predict_search.py) | Han et al. · [A GNN-guided Predict-and-Search Framework for Mixed-Integer Linear Programming](https://openreview.net/pdf?id=pHMpgT5xWaE) · ICLR 2023 |
+| Enforcer | [Neural Diving (ND)](ml4milp_bench/enforcer/neural_diving.py) | Nair et al. · [Solving Mixed Integer Programs Using Neural Networks](https://arxiv.org/pdf/2012.13349) · 2021 |
+| Enforcer | [PMVB](ml4milp_bench/enforcer/pmvb.py) | Chen et al. · [Data-driven Mixed Integer Optimization through Probabilistic Multi-variable Branching](https://openreview.net/pdf?id=88SzQMw0pP) · ICML 2026 |
+| Enforcer | [Apollo-MILP](ml4milp_bench/enforcer/apollo.py) | Liu et al. · [Apollo-MILP: An Alternating Prediction-Correction Neural Solving Framework for Mixed-Integer Linear Programming](https://openreview.net/pdf?id=mFY0tPDWK8) · ICLR 2025 |
+| Refiner | [Warm start](ml4milp_bench/refiner/warm_start_solver.py) | [Warm-start solver, Appendix E.1](paper_preview.pdf#page=23) |
+| Refiner | [Local branching](ml4milp_bench/refiner/local_branching.py) | Fischetti & Lodi · [Local Branching](https://doi.org/10.1007/s10107-003-0395-5) · Mathematical Programming 2003 |
+| Refiner | [Generic LNS](ml4milp_bench/refiner/generic_lns.py) | Song et al. · [A General Large Neighborhood Search Framework for Solving Integer Linear Programs](https://proceedings.neurips.cc/paper_files/paper/2020/file/e769e03a9d329b2e864b4bf4ff54ff39-Paper.pdf) · NeurIPS 2020 |
 
-**Table 2** measures predictions using only rounding or sampling. On set covering, sampling raises FMIP's feasible quality score from 69.96% to 94.69%. On capacitated facility location, DiffILO leads with both decoders.
-
-[![Feasible Quality Score by learner, decoder and task, from Table 2](assets/table2.png)](assets/table2.csv)
-
-*Scores come from the [paper preview, page 7](paper_preview.pdf#page=7). Bold values mark the highest score in each column. [Download all learner metrics as CSV](assets/table2.csv).*
+The [benchmark DDIM configuration](paper_preview.pdf#page=29) disables additional objective and constraint guidance. The checkpoints below use this configuration.
 
 ## Installation
 
@@ -57,7 +63,7 @@ python -m pip install --no-index torch-scatter torch-sparse torch-cluster torch-
     -f https://data.pyg.org/whl/torch-2.1.0+cu121.html
 ```
 
-Keep the PyTorch version fixed for numerical comparisons, particularly for OPTFM. Its serialized GBDT heads use scikit-learn 1.8.0. The solver wrappers import the COPT, CPLEX and SCIP Python packages. ML4CO-Kit also installs the Gurobi Python API. LP reading falls back to SCIP when Gurobi is unavailable. **Table 2 learner runs require no commercial solver license.** Solver-backed experiments and label generation may require a license for the selected backend.
+Keep the PyTorch version fixed for numerical comparisons, particularly for OPTFM. Its serialized GBDT heads use scikit-learn 1.8.0. The solver wrappers import the COPT, CPLEX and SCIP Python packages. ML4CO-Kit also installs the Gurobi Python API. LP reading falls back to SCIP when Gurobi is unavailable. **Learner evaluation and the SCIP examples run without a commercial solver license.** Check your solver license before using Gurobi, COPT or CPLEX.
 
 ## Data and checkpoints
 
@@ -80,85 +86,305 @@ hf download ML4CO/ML4MILP-Bench --repo-type model --local-dir ckpt
 | CA · Combinatorial auction | Maximize | 300 | 100 | `CA/Test/CA_1500_100inst/` |
 | CFL · Binary capacitated facility location | Minimize | 300 | 100 | `CFL/Test/CFL_100-50_100inst/` |
 
-Each split pairs `instances/instance_*.lp` with `ref_sol_gurobi_3600s/instance_*.sol`. The training splits also contain `ref_solpool_gurobi_1000s_500/` and `conpas_inf_neg_solpool_beta10/`. These downloads cover the four tasks above. Other experiments in the development scripts require separate inputs.
+Each split pairs `instances/instance_*.lp` with `ref_sol_gurobi_3600s/instance_*.sol`. The training splits also contain `ref_solpool_gurobi_1000s_500/` and `conpas_inf_neg_solpool_beta10/`.
 
-## Reproduce Table 2
-
-Use [run_table2.py](test_scripts/run_table2.py) to evaluate all eight learners with both decoders. It reuses the individual task scripts, resets seed 0 for each configuration and disables incumbent caches and refinement. The run excludes the BKS and solver heuristic rows.
-
-```bash
-# Quick check of all 32 checkpoints and both decoders on instance_0.lp
-python test_scripts/run_table2.py --smoke
-
-# Full evaluation of the 64 learner configurations, 100 instances each
-python test_scripts/run_table2.py
-
-# A single task and learner with both decoders
-python test_scripts/run_table2.py --tasks CA --learners Base-SL --output test_results/base_sl_ca.csv
-
-# A single decoder, with an explicit CUDA device
-python test_scripts/run_table2.py --tasks MIS SC --learners DDIM FMIP \
-    --decoders sampling --device cuda:0 --output test_results/generative.csv
-```
-
-Results are written after each configuration to `test_results/table2.csv` or `test_results/table2_smoke.csv`. Use `--output` to keep separate runs. The [reference CSV](assets/table2.csv) contains the published values and is independent of evaluation.
-
-### Decoding and reporting details
-
-- **Rounding** selects variables with probability at least 0.5. **Sampling** draws Bernoulli assignments at temperature 1 and selects the best feasible objective.
-- **Sample count.** The preview specifies 1,000 samples throughout. The original CA Base-SL script used 500, which reproduces the reported IFR of 16% and FQS of 13.57%. The default preserves this exception. Add `--samples 1000` for a uniform budget.
-- **Infeasible samples.** If no sample is feasible, the original runs minimize the sense-adjusted objective plus five times total violation. OPTFM minimizes total violation alone. The CSV records both the sample count and the fallback rule.
-- **Obj and Gap** average over feasible predictions. For zero feasible predictions, Obj reports the all-instance mean, shown in parentheses in the paper, and Gap is empty. The CSV also includes `Obj_all`. Two entries in the preview correspond to this column, ConPaS rounding on MIS (238.80) and OPTFM sampling on SC (797.80).
-- **IFR** is the percentage of instances with a feasible prediction. **SFR** is the percentage of feasible samples. **IViol** averages total constraint violation over infeasible predictions. **Time** measures seconds per instance during inference and decoding and depends on hardware.
-- **FQS** combines feasibility and objective quality. With feasible fraction $\rho$ and nonnegative fractional mean gap $g$, $\mathrm{FQS}=100\rho/(1+\log(1+g))$. It is zero when no prediction is feasible.
-
-### Individual scripts
-
-The same method and task layout is used for training and evaluation. The paper's DDIM implementation lives in `dmip/`. OPTFM evaluation loads the encoder and fitted GBDT head together.
-
-| Table 2 | Training | Evaluation | Under `ckpt/` |
-| --- | --- | --- | --- |
-| Base-SL | [sl](train_scripts/sl) | [sl](test_scripts/sl) | `sl/` |
-| PS-SL | [ps_sl](train_scripts/ps_sl) | [ps_sl](test_scripts/ps_sl) | `ps-sl/` |
-| ConPaS | [conpas](train_scripts/conpas) | [conpas](test_scripts/conpas) | `conpas/` |
-| CoCo | [coco_milp](train_scripts/coco_milp) | [coco_milp](test_scripts/coco_milp) | `coco/` |
-| OPTFM | [optfm](train_scripts/optfm) | [optfm](test_scripts/optfm) | `optfm-gbdt/` |
-| DiffILO | [diffilo](train_scripts/diffilo) | [diffilo](test_scripts/diffilo) | `diffilo/` |
-| DDIM | [dmip](train_scripts/dmip) | [dmip](test_scripts/dmip) | `diffusion/` |
-| FMIP | [fmip](train_scripts/fmip) | [fmip](test_scripts/fmip) | `fmip/` |
-
-For example, run `python test_scripts/sl/test_sl_ca.py` for Base-SL rounding. In the scripts for these four tasks, set `RAW_DECODER` to `"sampling"` for sampling. Set it to `None` to use the solver-backed settings, then configure the device, backend, cache and refiner for your experiment. The refiner queues expect previously saved feasible incumbents.
+DDIM accepts the filenames from the model download directly. If you organize your own weights under `ckpt/ddim/ddim_<task>.ckpt`, the scripts prefer that path. The [generation scripts](generate_scripts) can rebuild labels and solution pools. The released data already include them.
 
 ## Training
 
-The original scripts keep hyperparameters, paths and device settings at the top of each file. Run them from the repository root. For local logging, set `WANDB_MODE=offline`.
+Choose a learner and a task, edit the settings at the top of its script, then run the corresponding command from the repository root. Set `WANDB_MODE=offline` for local logging.
+
+<details>
+<summary><strong>Training commands</strong> · Base-SL, PS-SL, ConPaS, CoCo-MILP, DiffILO, DDIM and FMIP</summary>
 
 ```bash
-export WANDB_MODE=offline
+# Base-SL
+python train_scripts/sl/train_sl_sc.py
+python train_scripts/sl/train_sl_mis.py
 python train_scripts/sl/train_sl_ca.py
+python train_scripts/sl/train_sl_cfl.py
+
+# PS-SL
+python train_scripts/ps_sl/train_ps_sl_sc.py
+python train_scripts/ps_sl/train_ps_sl_mis.py
+python train_scripts/ps_sl/train_ps_sl_ca.py
+python train_scripts/ps_sl/train_ps_sl_cfl.py
+
+# ConPaS
+python train_scripts/conpas/train_conpas_sc.py
 python train_scripts/conpas/train_conpas_mis.py
-python train_scripts/dmip/train_dmip_sc.py
+python train_scripts/conpas/train_conpas_ca.py
+python train_scripts/conpas/train_conpas_cfl.py
+
+# CoCo-MILP
+python train_scripts/coco_milp/train_coco_milp_sc.py
+python train_scripts/coco_milp/train_coco_milp_mis.py
+python train_scripts/coco_milp/train_coco_milp_ca.py
+python train_scripts/coco_milp/train_coco_milp_cfl.py
+
+# DiffILO
+python train_scripts/diffilo/train_diffilo_sc.py
+python train_scripts/diffilo/train_diffilo_mis.py
+python train_scripts/diffilo/train_diffilo_ca.py
+python train_scripts/diffilo/train_diffilo_cfl.py
+
+# DDIM
+python train_scripts/ddim/train_ddim_sc.py
+python train_scripts/ddim/train_ddim_mis.py
+python train_scripts/ddim/train_ddim_ca.py
+python train_scripts/ddim/train_ddim_cfl.py
+
+# FMIP
+python train_scripts/fmip/train_fmip_sc.py
+python train_scripts/fmip/train_fmip_mis.py
+python train_scripts/fmip/train_fmip_ca.py
+python train_scripts/fmip/train_fmip_cfl.py
 ```
 
-Training writes to `train_ckpts/`. Set `CKPT_PATH` in the corresponding test script to evaluate a new checkpoint. The original four-task scripts use the test split for validation and checkpoint selection. For an independent holdout, provide separate validation paths before training.
+</details>
 
-For OPTFM, first run `python train_scripts/optfm/train_optfm_pretrain_ca.py`. Set `PRETRAINED_CKPT_PATH` in [train_optfm_ca_gbdt.py](train_scripts/optfm/train_optfm_ca_gbdt.py) to the selected encoder checkpoint, then run that script. Set `GBDT_ARTIFACT_PATH` in the test script to the resulting pickle.
+<details>
+<summary><strong>OPTFM</strong> · pretrain the encoder and fit the GBDT head</summary>
 
-The [generation scripts](generate_scripts) can rebuild labels and solution pools. The released data already include the labels used by these training scripts.
+First pretrain the encoder for your task.
+
+```bash
+python train_scripts/optfm/train_optfm_pretrain_sc.py
+python train_scripts/optfm/train_optfm_pretrain_mis.py
+python train_scripts/optfm/train_optfm_pretrain_ca.py
+python train_scripts/optfm/train_optfm_pretrain_cfl.py
+```
+
+Set `PRETRAINED_CKPT_PATH` in the matching GBDT script to the selected encoder checkpoint. Run the command for the same task.
+
+```bash
+python train_scripts/optfm/train_optfm_sc_gbdt.py
+python train_scripts/optfm/train_optfm_mis_gbdt.py
+python train_scripts/optfm/train_optfm_ca_gbdt.py
+python train_scripts/optfm/train_optfm_cfl_gbdt.py
+```
+
+</details>
+
+Training writes to `train_ckpts/`. To evaluate your weights, update `CKPT_PATH` in the matching evaluation script. For OPTFM, set `GBDT_ARTIFACT_PATH` to the fitted pickle containing the encoder and head.
+
+> **Validation split** — The original training scripts use the test split for validation and checkpoint selection. For an independent holdout, supply separate validation paths before training.
+
+## Evaluation
+
+Run one command per experiment from the repository root. Change the existing assignments near the top of the chosen file before running it. Each command prints feasibility, objective, gap and feasible quality score (FQS) directly to the console. No files are written by default.
+
+### Learner only
+
+The 32 `test_<learner>_<task>_raw.py` scripts each evaluate 100 instances with seed 0. They default to rounding. For sampling, change `RAW_DECODER` to `"sampling"` and rerun the same command. Both modes skip solver-backed search and refinement.
+
+For example, edit [test_ddim_mis_raw.py](test_scripts/ddim/test_ddim_mis_raw.py) to evaluate DDIM on MIS.
+
+```python
+RAW_DECODER = "sampling"  # "rounding" or "sampling"
+DEVICE = "cuda"          # "cpu" for CPU inference
+SAMPLE_NUM_SAMPLES = 1000
+```
+
+```bash
+python test_scripts/ddim/test_ddim_mis_raw.py
+```
+
+<details>
+<summary><strong>All learner evaluation commands</strong> · SC, MIS, CA and CFL</summary>
+
+```bash
+# Base-SL
+python test_scripts/sl/test_sl_sc_raw.py
+python test_scripts/sl/test_sl_mis_raw.py
+python test_scripts/sl/test_sl_ca_raw.py
+python test_scripts/sl/test_sl_cfl_raw.py
+
+# PS-SL
+python test_scripts/ps_sl/test_ps_sl_sc_raw.py
+python test_scripts/ps_sl/test_ps_sl_mis_raw.py
+python test_scripts/ps_sl/test_ps_sl_ca_raw.py
+python test_scripts/ps_sl/test_ps_sl_cfl_raw.py
+
+# ConPaS
+python test_scripts/conpas/test_conpas_sc_raw.py
+python test_scripts/conpas/test_conpas_mis_raw.py
+python test_scripts/conpas/test_conpas_ca_raw.py
+python test_scripts/conpas/test_conpas_cfl_raw.py
+
+# CoCo-MILP
+python test_scripts/coco_milp/test_coco_milp_sc_raw.py
+python test_scripts/coco_milp/test_coco_milp_mis_raw.py
+python test_scripts/coco_milp/test_coco_milp_ca_raw.py
+python test_scripts/coco_milp/test_coco_milp_cfl_raw.py
+
+# OPTFM
+python test_scripts/optfm/test_optfm_sc_raw.py
+python test_scripts/optfm/test_optfm_mis_raw.py
+python test_scripts/optfm/test_optfm_ca_raw.py
+python test_scripts/optfm/test_optfm_cfl_raw.py
+
+# DiffILO
+python test_scripts/diffilo/test_diffilo_sc_raw.py
+python test_scripts/diffilo/test_diffilo_mis_raw.py
+python test_scripts/diffilo/test_diffilo_ca_raw.py
+python test_scripts/diffilo/test_diffilo_cfl_raw.py
+
+# DDIM
+python test_scripts/ddim/test_ddim_sc_raw.py
+python test_scripts/ddim/test_ddim_mis_raw.py
+python test_scripts/ddim/test_ddim_ca_raw.py
+python test_scripts/ddim/test_ddim_cfl_raw.py
+
+# FMIP
+python test_scripts/fmip/test_fmip_sc_raw.py
+python test_scripts/fmip/test_fmip_mis_raw.py
+python test_scripts/fmip/test_fmip_ca_raw.py
+python test_scripts/fmip/test_fmip_cfl_raw.py
+```
+
+</details>
+
+<details>
+<summary><strong>Decoding settings and console metrics</strong></summary>
+
+- Rounding applies a threshold of 0.5. Sampling draws Bernoulli assignments at temperature 1 and keeps the best feasible objective. If all candidates are infeasible, OPTFM minimizes total violation. The other learners minimize the sense-adjusted objective plus five times total violation.
+- Set the number of draws with `SAMPLE_NUM_SAMPLES` (`NUM_SAMPLES` in DiffILO). The default is 1,000, except for [Base-SL on CA](test_scripts/sl/test_sl_ca_raw.py), which uses 500.
+- **IFR** measures the fraction of instances with a feasible prediction. **SFR** measures the fraction of feasible samples. **IViol** averages total violation over infeasible predictions.
+- `Obj` averages all predictions. `Obj(feas.)` and `Gap(feas.)` average only feasible predictions and display `N/A` when none are feasible.
+- With feasible fraction $\rho$ and nonnegative mean fractional gap $g$, $\mathrm{FQS}=100\rho/(1+\log(1+g))$. FQS is zero when no prediction is feasible. Time per instance depends on the hardware.
+
+</details>
+
+[![Figure 2. Feasible quality score at fixed feasibility, at fixed solution quality and across both dimensions.](assets/fig2_fqs.png)](assets/fig2_fqs.png)
+
+**Figure 2.** At a fixed optimality gap, the feasible quality score (FQS) increases linearly with the fraction of feasible predictions. At a fixed feasibility rate, smaller gaps yield higher scores.
+
+The heatmap compares FQS across learners and decoders. Bold values mark the best score in each column.
+
+![Feasible quality scores by learner, task and decoder](assets/learner_fqs.png)
+
+### Learner + enforcer
+
+Solver-backed examples live alongside the learner scripts. The examples below run DiffILO on CA with a CPU and a single SCIP thread. Each uses `instance_0.lp` and a two-second solver budget for a quick check. To evaluate all 100 instances, change `TEST_PATH` to `"data/CA/Test/CA_1500_100inst/instances"`.
+
+```bash
+python test_scripts/diffilo/test_diffilo_ca_ps.py
+python test_scripts/diffilo/test_diffilo_ca_nd.py
+python test_scripts/diffilo/test_diffilo_ca_pmvb.py
+python test_scripts/diffilo/test_diffilo_ca_apollo.py
+```
+
+Select the solver with `ENFORCER_BACKEND` and set the budget in seconds. In [the PS example](test_scripts/diffilo/test_diffilo_ca_ps.py), `PS_K0` and `PS_K1` select fractions of variables predicted to be zero and one. `PS_DELTA` controls how far the solver may move from those predictions.
+
+```python
+ENFORCER_BACKEND = "scip"  # "scip", "gurobi" or "copt"
+BACKEND_TIME_LIMIT_PS = 2.0
+PS_K0 = 0.30
+PS_K1 = 0.06
+PS_DELTA = 0.30
+```
+
+Each of the other scripts has its own budget and parameters. For the [paper settings](paper_preview.pdf#page=30), increase `ND_SAMPLE_TIMES` from 2 to 50 and choose the solver time limit for your experiment.
+
+```python
+# Neural Diving — number of dives and fraction of variables fixed
+BACKEND_TIME_LIMIT_ND = 2.0
+ND_SAMPLE_TIMES = 2
+ND_FIXED_RATE = 0.10
+
+# PMVB — success probability and branching threshold
+BACKEND_TIME_LIMIT_PMVB = 2.0
+PMVB_DELTA = 0.7
+PMVB_TAU = 0.9
+
+# Apollo-MILP — variable selection, correction radius and rounds
+BACKEND_TIME_LIMIT_APOLLO = 2.0
+APOLLO_K0 = 0.30
+APOLLO_K1 = 0.06
+APOLLO_DELTA_RATE = 0.30
+APOLLO_EPOCHS = 2
+```
+
+### Learner + enforcer + refiner
+
+Each script first runs DiffILO and PS, then passes the feasible incumbent to one refiner. No saved solutions are required. A refiner keeps the incumbent if it finds no improvement.
+
+```bash
+python test_scripts/diffilo/test_diffilo_ca_ps_warm_start.py
+python test_scripts/diffilo/test_diffilo_ca_ps_local_branching.py
+python test_scripts/diffilo/test_diffilo_ca_ps_lns.py
+```
+
+Set the refiner solver independently of the enforcer. Warm start uses the original MILP. Local branching limits the Hamming distance from the incumbent. Generic LNS frees a subset of variables and solves a repair problem in each iteration.
+
+```python
+# All three refiners
+REFINER_BACKEND = "scip"  # "scip", "gurobi", "copt" or "cplex"
+REFINER_TIME_LIMIT = 2.0  # total refinement time in seconds
+
+# Local branching only
+REFINER_RADIUS = 0.2
+
+# Generic LNS only
+REFINER_DESTROY_POLICY = "random"  # "random", "random_partition", "graph_bfs" or "objective"
+REFINER_NEIGHBORHOOD_SIZE = 0.5
+REFINER_REPAIR_TIME_LIMIT = 1.0  # seconds per repair
+REFINER_MAX_ITERS = 2
+```
+
+Each example generates a fresh incumbent. To match the [refinement budgets](paper_preview.pdf#page=30), set `REFINER_TIME_LIMIT = 1000.0`. For LNS, also set `REFINER_REPAIR_TIME_LIMIT = 10.0` and `REFINER_MAX_ITERS = None`.
+
+### Recombine components on another learner or task
+
+Use any of the learner evaluation scripts above. For example, replace the following settings in [test_diffilo_ca_raw.py](test_scripts/diffilo/test_diffilo_ca_raw.py) to run PS and local branching on one CA instance. Set `RAW_DECODER = None` to activate the solver settings. To stop after PS, set `REFINER_TYPE = None`.
+
+```python
+RAW_DECODER = None
+TEST_PATH = "data/CA/Test/CA_1500_100inst/instances/instance_0.lp"
+DEVICE = "cpu"
+
+ENFORCER_TYPE = "PS"  # "PS", "ND", "PMVB" or "Apollo"
+ENFORCER_BACKEND = "scip"
+BACKEND_TIME_LIMIT_PS = 2.0
+
+REFINER_TYPE = "local_branching"  # None, "warm_start", "local_branching" or "generic_lns"
+REFINER_BACKEND = "scip"
+REFINER_TIME_LIMIT = 2.0
+REFINER_RADIUS = 0.2
+```
+
+```bash
+python test_scripts/diffilo/test_diffilo_ca_raw.py
+```
+
+## Search performance
+
+Each panel holds the learner and task fixed. Lower curves indicate smaller average primal gaps. The dashed red line shows Gurobi running from scratch. Both comparisons use Gurobi as the backend. Select a figure to view it at full resolution.
+
+### Enforcers
+
+[![Figure 17. Average primal gap over time for Predict-and-Search, Neural Diving, PMVB and Apollo-MILP across eight learners on SC, MIS, CA and CFL.](assets/fig17_enforcers.png)](assets/fig17_enforcers.png)
+
+**Figure 17.** Each enforcer uses the same learner scores. The insets show how the gaps change from 100 to 1,000 seconds on SC and CA, and from 10 to 100 seconds on MIS and CFL.
+
+### Refiners
+
+[![Figure 18. Average primal gap over time for warm start, local branching and three LNS policies across eight learners on SC, MIS, CA and CFL.](assets/fig18_refiners.png)](assets/fig18_refiners.png)
+
+**Figure 18.** Each refiner starts from the same feasible solution for a given learner and instance. The three LNS curves compare random, partition-based and graph-based neighborhoods.
 
 ## 📈 Our Systematic Benchmark Works
 
-[Thinklab-SJTU](https://github.com/Thinklab-SJTU) maintains a family of resources for machine learning in combinatorial optimization.
-
-| Project | Focus |
-| --- | --- |
-| ⭐ [Awesome-ML4CO](https://github.com/Thinklab-SJTU/awesome-ml4co) | A curated guide to ML4CO literature |
-| ⭐ [ML4CO-Kit](https://github.com/Thinklab-SJTU/ML4CO-Kit) | Shared solvers, data generation and training utilities |
-| ⭐ [ML4TSPBench](https://github.com/Thinklab-SJTU/ML4TSPBench) | Design choices for the traveling salesman problem |
-| ⭐ [ML4CO-Bench-101](https://github.com/Thinklab-SJTU/ML4CO-Bench-101) | Neural solvers across paradigms, models and learning strategies |
-| ⭐ **[ML4MILP-Bench](https://github.com/Thinklab-SJTU/ML4MILP-Bench)** | **This work** on learners, feasibility enforcement and incumbent refinement |
-| ⭐ [PredictiveCO-Benchmark](https://github.com/Thinklab-SJTU/PredictiveCO-Benchmark) | Decision-focused learning for predictive combinatorial optimization |
-| ⭐ [M²GenCO](https://github.com/Thinklab-SJTU/M2GenCO) | Meta-learning and transfer across problem distributions |
+| Project | Pub | Focus |
+| --- | --- | --- |
+| ⭐ **[ML4MILP-Bench](https://github.com/Thinklab-SJTU/ML4MILP-Bench)** | [ICLR 2027](https://openreview.net/pdf?id=sksqZDvupj) | **This work** · Neural primal heuristics for MILP |
+| ⭐ [M²GenCO](https://github.com/Thinklab-SJTU/M2GenCO) | [ICML 2026](https://openreview.net/pdf?id=OfxgzjqzeA) | Meta-learning and transfer across problem distributions |
+| ⭐ [ML4CO-Bench-101](https://github.com/Thinklab-SJTU/ML4CO-Bench-101) | [NeurIPS 2025](https://openreview.net/pdf?id=ye4ntB1Kzi) | Neural solvers across paradigms, models and learning strategies |
+| ⭐ [ML4TSPBench](https://github.com/Thinklab-SJTU/ML4TSPBench) | [ICLR 2025](https://openreview.net/pdf?id=grU1VKEOLi) | Design choices for the traveling salesman problem |
+| ⭐ [PredictiveCO-Benchmark](https://github.com/Thinklab-SJTU/PredictiveCO-Benchmark) | [NeurIPS 2024](https://openreview.net/pdf?id=cX57Pbw8vS) | Decision-focused learning for predictive combinatorial optimization |
+| ⭐ [ML4CO-Kit](https://github.com/Thinklab-SJTU/ML4CO-Kit) | — | Solvers, data generation and training utilities |
+| ⭐ [Awesome-ML4CO](https://github.com/Thinklab-SJTU/awesome-ml4co) | — | A curated guide to ML4CO literature |
 
 ## Citation
 
@@ -167,7 +393,6 @@ The [generation scripts](generate_scripts) can rebuild labels and solution pools
   title     = {Unify {ML4MILP}: Disentangle, Recombine, and Reevaluate to Benchmark Neural Primal Heuristics with Solver-Backed Search},
   author    = {Pan, Wenzheng and Zeng, Qing and Jiang, Xintong and Liu, Jiaxi and Ma, Jiale and Li, Yang and Feng, Mingquan},
   booktitle = {International Conference on Learning Representations},
-  year      = {2027},
-  url       = {https://github.com/Thinklab-SJTU/ML4MILP-Bench}
+  year      = {2027}
 }
 ```

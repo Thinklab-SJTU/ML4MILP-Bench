@@ -1,13 +1,13 @@
 """
-Contrastive Integer-Solution Pretraining (CISP) for guided diffusion.
+Contrastive Integer-Solution Pretraining (CISP) for guided DDIM.
 
 This learner mirrors the official CMSP/CISP stage at a high level:
-  - encode MILP instances with the shared guided-diffusion backbone encoder,
+  - encode MILP instances with the shared guided DDIM backbone encoder,
   - encode sampled binary solutions with the shared solution encoder,
   - optimize bidirectional contrastive cross entropy.
 
 The learner is intentionally narrow: it only pretrains the shared encoder and
-solution encoder that will later be reused by the full Guided Diffusion model.
+solution encoder that will later be reused by the full Guided DDIM model.
 """
 
 from __future__ import annotations
