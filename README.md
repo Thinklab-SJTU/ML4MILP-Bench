@@ -17,7 +17,7 @@ Official implementation of our **ICLR 2027** paper [**Unify ML4MILP: Disentangle
 
 ---
 
-## Overview
+## 1. Overview
 
 How much of a neural primal heuristic's performance comes from the neural network? ML4MILP-Bench separates three stages so you can change one component while keeping the others fixed.
 
@@ -29,7 +29,7 @@ How much of a neural primal heuristic's performance comes from the neural networ
 
 **Figure 1.** The ML4MILP-Bench framework. The [methods below](#benchmarked-methods) list the components evaluated in this release.
 
-## Benchmarked methods
+## 2. Benchmarked Methods
 
 Each method links to its implementation. The last column links to the original paper or to the definition of a baseline introduced in this benchmark.
 
@@ -55,7 +55,7 @@ Each method links to its implementation. The last column links to the original p
 
 The [benchmark DDIM configuration](https://openreview.net/pdf?id=sksqZDvupj#page=29) disables additional objective and constraint guidance. The checkpoints below use this configuration.
 
-## Installation
+## 3. Installation and Setup
 
 Run the commands below from the repository root. The paper uses Linux, Python 3.11, PyTorch 2.1.0 and an NVIDIA RTX 4090. A C++ compiler and Make are needed for ML4CO-Kit extensions.
 
@@ -69,7 +69,7 @@ python -m pip install --no-index torch-scatter torch-sparse torch-cluster torch-
 
 Keep the PyTorch version fixed for numerical comparisons, particularly for OPTFM. Its serialized GBDT heads use scikit-learn 1.8.0. The solver wrappers import the COPT, CPLEX and SCIP Python packages. ML4CO-Kit also installs the Gurobi Python API. LP reading falls back to SCIP when Gurobi is unavailable. **Learner evaluation and the SCIP examples run without a commercial solver license.** Check your solver license before using Gurobi, COPT or CPLEX.
 
-## Data and checkpoints
+## 4. Data and Checkpoints
 
 Download both repositories from Hugging Face. Git ignores the local `data/` and `ckpt/` directories.
 
@@ -94,7 +94,7 @@ Each split pairs `instances/instance_*.lp` with `ref_sol_gurobi_3600s/instance_*
 
 DDIM accepts the filenames from the model download directly. If you organize your own weights under `ckpt/ddim/ddim_<task>.ckpt`, the scripts prefer that path. The [generation scripts](generate_scripts) can rebuild labels and solution pools. The released data already include them.
 
-## Benchmark as Toolkit
+## 5. Benchmark as Toolkit
 
 Just like [ML4CO-Kit](https://github.com/Thinklab-SJTU/ML4CO-Kit), you can now use [`ConsoleBase`](ml4milp_bench/console/base.py) in this work to generate a dataset once, share it across learners and compare solvers against the same reference solutions. SC, MIS, CA and CFL share the same instance format, graph features and [evaluation rules](ml4milp_bench/evaluator/base.py).
 
@@ -179,7 +179,7 @@ For MPS, use `to_mps` and `from_mps`. For the released splits, point `from_lp` a
 
 </details>
 
-## Training
+## 6. Training
 
 Choose a learner and a task, edit the settings at the top of its script, then run the corresponding command from the repository root. Set `WANDB_MODE=offline` for local logging.
 
@@ -259,11 +259,11 @@ Training writes to `train_ckpts/`. To evaluate your weights, update `CKPT_PATH` 
 
 > **Validation split** — The original training scripts use the test split for validation and checkpoint selection. For an independent holdout, supply separate validation paths before training.
 
-## Evaluation
+## 7. Evaluation
 
 Run one command per experiment from the repository root. Change the existing assignments near the top of the chosen file before running it. Each command prints feasibility, objective, gap and feasible quality score (FQS) directly to the console. No files are written by default.
 
-### Learner only
+### 7.1 Learner only
 
 The 32 `test_<learner>_<task>_raw.py` scripts each evaluate 100 instances with seed 0. They default to rounding. For sampling, change `RAW_DECODER` to `"sampling"` and rerun the same command. Both modes skip solver-backed search and refinement.
 
@@ -353,7 +353,7 @@ The heatmap compares FQS across learners and decoders. Bold values mark the best
 
 ![Feasible quality scores by learner, task and decoder](assets/learner_fqs.png)
 
-### Learner + enforcer
+### 7.2 Learner + enforcer
 
 Solver-backed examples live alongside the learner scripts. The examples below run DiffILO on CA with a CPU and a single SCIP thread. Each uses `instance_0.lp` and a two-second solver budget for a quick check. To evaluate all 100 instances, change `TEST_PATH` to `"data/CA/Test/CA_1500_100inst/instances"`.
 
@@ -395,7 +395,7 @@ APOLLO_DELTA_RATE = 0.30
 APOLLO_EPOCHS = 2
 ```
 
-### Learner + enforcer + refiner
+### 7.3 Learner + enforcer + refiner
 
 Each script first runs DiffILO and PS, then passes the feasible incumbent to one refiner. No saved solutions are required. A refiner keeps the incumbent if it finds no improvement.
 
@@ -424,7 +424,7 @@ REFINER_MAX_ITERS = 2
 
 Each example generates a fresh incumbent. To match the [refinement budgets](https://openreview.net/pdf?id=sksqZDvupj#page=30), set `REFINER_TIME_LIMIT = 1000.0`. For LNS, also set `REFINER_REPAIR_TIME_LIMIT = 10.0` and `REFINER_MAX_ITERS = None`.
 
-### Recombine components on another learner or task
+### 7.4 Recombine components on another learner or task
 
 Use any of the learner evaluation scripts above. For example, replace the following settings in [test_diffilo_ca_raw.py](test_scripts/diffilo/test_diffilo_ca_raw.py) to run PS and local branching on one CA instance. Set `RAW_DECODER = None` to activate the solver settings. To stop after PS, set `REFINER_TYPE = None`.
 
@@ -447,7 +447,7 @@ REFINER_RADIUS = 0.2
 python test_scripts/diffilo/test_diffilo_ca_raw.py
 ```
 
-## Search performance
+## 8. Search performance
 
 Each panel holds the learner and task fixed. Lower curves indicate smaller average primal gaps. The dashed red line shows Gurobi running from scratch. Both comparisons use Gurobi as the backend. Select a figure to view it at full resolution.
 
@@ -483,7 +483,7 @@ Each panel holds the learner and task fixed. Lower curves indicate smaller avera
 | ⭐ [ML4CO-Kit](https://github.com/Thinklab-SJTU/ML4CO-Kit) | — | Solvers, data generation and training utilities |
 | ⭐ [Awesome-ML4CO](https://github.com/Thinklab-SJTU/awesome-ml4co) | — | A curated guide to ML4CO literature |
 
-## Citation
+## ✍🏻 Citation
 
 ```bibtex
 @inproceedings{pan2027unify,
