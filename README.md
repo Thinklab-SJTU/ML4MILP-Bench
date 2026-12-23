@@ -2,13 +2,12 @@
 
 Official implementation of our **ICLR 2027** paper [**Unify ML4MILP: Disentangle, Recombine, and Reevaluate to Benchmark Neural Primal Heuristics with Solver-Backed Search**](https://openreview.net/forum?id=sksqZDvupj).
 
+[**Wenzheng Pan**](https://wzever.github.io/) · [**Qing Zeng**](https://github.com/qzeng1119) · [**Xintong Jiang**](https://jxint001.github.io/) · [**Jiaxi Liu**](https://ecthelionliu.github.io/) · [**Jiale Ma**](https://heatingma.github.io/) · [**Yang Li**](https://yangco-le.github.io/) · [**Mingquan Feng**](https://scholar.google.com/citations?user=mmVunxEAAAAJ&hl=zh-CN)<sup>✉</sup>
+
 [![ICLR 2027](https://img.shields.io/badge/ICLR-2027-26476a)](https://openreview.net/pdf?id=sksqZDvupj)
 [![Paper preview](https://img.shields.io/badge/Paper-Preview-b31b1b)](paper_preview.pdf)
 [![Datasets](https://img.shields.io/badge/Hugging_Face-Datasets-ffca38)](https://huggingface.co/datasets/ML4CO/ML4MILP-Bench)
 [![Checkpoints](https://img.shields.io/badge/Hugging_Face-Checkpoints-ffca38)](https://huggingface.co/ML4CO/ML4MILP-Bench)
-
-[**Wenzheng Pan**](https://wzever.github.io/) · [**Qing Zeng**](https://github.com/qzeng1119) · [**Xintong Jiang**](https://jxint001.github.io/) · [**Jiaxi Liu**](https://ecthelionliu.github.io/) · [**Jiale Ma**](https://heatingma.github.io/) · [**Yang Li**](https://yangco-le.github.io/) · [**Mingquan Feng**](https://scholar.google.com/citations?user=mmVunxEAAAAJ&hl=zh-CN)<sup>✉</sup>
-
 
 [Methods](#benchmarked-methods) · [Installation](#installation) · [Downloads](#data-and-checkpoints) · [Training](#training) · [Evaluation](#evaluation) · [Search performance](#search-performance) · [Citation](#citation)
 
