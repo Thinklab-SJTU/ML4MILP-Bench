@@ -53,8 +53,6 @@ Each method links to its implementation. The last column links to the original p
 | Refiner | [Local branching](ml4milp_bench/refiner/local_branching.py) | Fischetti & Lodi · [Local Branching](https://doi.org/10.1007/s10107-003-0395-5) · Mathematical Programming 2003 |
 | Refiner | [Generic LNS](ml4milp_bench/refiner/generic_lns.py) | Song et al. · [A General Large Neighborhood Search Framework for Solving Integer Linear Programs](https://proceedings.neurips.cc/paper_files/paper/2020/file/e769e03a9d329b2e864b4bf4ff54ff39-Paper.pdf) · NeurIPS 2020 |
 
-The [benchmark DDIM configuration](https://openreview.net/pdf?id=sksqZDvupj#page=29) disables additional objective and constraint guidance. The checkpoints below use this configuration.
-
 ## 3. Installation and Setup
 
 Run the commands below from the repository root. The paper uses Linux, Python 3.11, PyTorch 2.1.0 and an NVIDIA RTX 4090. A C++ compiler and Make are needed for ML4CO-Kit extensions.
