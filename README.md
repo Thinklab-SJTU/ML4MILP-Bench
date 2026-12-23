@@ -471,15 +471,21 @@ Each panel holds the learner and task fixed. Lower curves indicate smaller avera
 
 ## 📈 Our Systematic Benchmark Works
 
-| Project | Pub | Focus |
-| --- | --- | --- |
-| ⭐ **[ML4MILP-Bench](https://github.com/Thinklab-SJTU/ML4MILP-Bench)** | [ICLR 2027](https://openreview.net/pdf?id=sksqZDvupj) | **This work** · Neural primal heuristics for MILP |
-| ⭐ [M²GenCO](https://github.com/Thinklab-SJTU/M2GenCO) | [ICML 2026](https://openreview.net/pdf?id=OfxgzjqzeA) | Meta-learning and transfer across problem distributions |
-| ⭐ [ML4CO-Bench-101](https://github.com/Thinklab-SJTU/ML4CO-Bench-101) | [NeurIPS 2025](https://openreview.net/pdf?id=ye4ntB1Kzi) | Neural solvers across paradigms, models and learning strategies |
-| ⭐ [ML4TSPBench](https://github.com/Thinklab-SJTU/ML4TSPBench) | [ICLR 2025](https://openreview.net/pdf?id=grU1VKEOLi) | Design choices for the traveling salesman problem |
-| ⭐ [PredictiveCO-Benchmark](https://github.com/Thinklab-SJTU/PredictiveCO-Benchmark) | [NeurIPS 2024](https://openreview.net/pdf?id=cX57Pbw8vS) | Decision-focused learning for predictive combinatorial optimization |
-| ⭐ [ML4CO-Kit](https://github.com/Thinklab-SJTU/ML4CO-Kit) | — | Solvers, data generation and training utilities |
-| ⭐ [Awesome-ML4CO](https://github.com/Thinklab-SJTU/awesome-ml4co) | — | A curated guide to ML4CO literature |
+We are systematically building a foundational framework for ML4CO/AI4Opt with a collection of resources that complement each other in a cohesive manner.
+
+⭐ [ML4MILP-Bench (ICLR 2027)](https://github.com/Thinklab-SJTU/ML4MILP-Bench) benchmarks neural primal heuristics for mixed-integer linear programming (MILP). It separates variable scoring, assignment construction, and solution refinement so researchers can measure how much neural predictions and solver-backed search each contribute to performance.
+
+⭐ [M²GenCO (ICML 2026)](https://github.com/Thinklab-SJTU/M2GenCO) studies problem distributions themselves as reusable meta-learning tasks. It extends the ML4CO-Bench-101 setting with meta-pretraining, standardized support-query adaptation splits, and released checkpoints for evaluating how generative CO solvers transfer across distributions and problem families.
+
+⭐ [ML4CO-Bench-101 (NeurIPS 2025)](https://github.com/Thinklab-SJTU/ML4CO-Bench-101): a benchmark that categorizes neural combinatorial optimization (NCO) solvers by solving paradigms, model designs, and learning strategies. It evaluates applicability and generalization of different NCO approaches across a broad range of combinatorial optimization problems to uncover universal insights that can be transferred across various domains of ML4CO.
+
+⭐ [ML4TSPBench (ICLR 2025)](https://github.com/Thinklab-SJTU/ML4TSPBench): a benchmark focusing on exploring the TSP for representativeness. It offers a deep dive into various methodology designs, enabling comparisons and the development of specialized algorithms.
+
+⭐ [PredictiveCO-Benchmark (NeurIPS 2024)](https://github.com/Thinklab-SJTU/PredictiveCO-Benchmark): a benchmark for decision-focused learning (DFL) approaches on predictive combinatorial optimization problems.
+
+⭐ [ML4CO-Kit (Since 2023)](https://github.com/Thinklab-SJTU/ML4CO-Kit), a general-purpose toolkit that provides implementations of common algorithms used in ML4CO, along with basic training frameworks, traditional solvers and data generation tools. It aims to simplify the implementation of key techniques and offer a solid base for developing machine learning models for COPs.
+
+⭐ [Awesome-ML4CO (Since 2021)](https://github.com/Thinklab-SJTU/awesome-ml4co), a curated collection of literature in the ML4CO field, organized to support researchers in accessing both foundational and recent developments.
 
 ## ✍🏻 Citation
 
