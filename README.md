@@ -94,9 +94,9 @@ Each split pairs `instances/instance_*.lp` with `ref_sol_gurobi_3600s/instance_*
 
 DDIM accepts the filenames from the model download directly. If you organize your own weights under `ckpt/ddim/ddim_<task>.ckpt`, the scripts prefer that path. The [generation scripts](generate_scripts) can rebuild labels and solution pools. The released data already include them.
 
-## Benchmark as infrastructure
+## Benchmark as Toolkit
 
-Use [`ConsoleBase`](ml4milp_bench/console/base.py) to generate a dataset once, share it across learners and compare solvers against the same reference solutions. SC, MIS, CA and CFL share the same instance format, graph features and [evaluation rules](ml4milp_bench/evaluator/base.py).
+Just like [ML4CO-Kit](https://github.com/Thinklab-SJTU/ML4CO-Kit), you can now use [`ConsoleBase`](ml4milp_bench/console/base.py) in this work to generate a dataset once, share it across learners and compare solvers against the same reference solutions. SC, MIS, CA and CFL share the same instance format, graph features and [evaluation rules](ml4milp_bench/evaluator/base.py).
 
 Run steps 1–3 in order from the repository root in one Python session. This small version of [Appendix J.1–J.2](https://openreview.net/pdf?id=sksqZDvupj#page=51) uses SCIP and needs no dataset download or pretrained weights.
 
