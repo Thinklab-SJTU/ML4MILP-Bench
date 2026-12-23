@@ -35,7 +35,7 @@ Each method links to its implementation. The last column links to the original p
 
 | Stage | Method | Original paper or benchmark definition |
 | --- | --- | --- |
-| Learner | [Base-SL](ml4milp_bench/learner/model/vanilla_sl.py) | [Individual solution supervision, §2.3](paper_preview.pdf#page=4) |
+| Learner | [Base-SL](ml4milp_bench/learner/model/vanilla_sl.py) | [Individual solution supervision, §2.3](https://openreview.net/pdf?id=sksqZDvupj#page=4) |
 | Learner | [PS-SL](ml4milp_bench/learner/model/ps_sl.py) | Han et al. · [A GNN-guided Predict-and-Search Framework for Mixed-Integer Linear Programming](https://openreview.net/pdf?id=pHMpgT5xWaE) · ICLR 2023 |
 | Learner | [ConPaS](ml4milp_bench/learner/model/conpas.py) | Huang et al. · [Contrastive Predict-and-Search for Mixed Integer Linear Programs](https://openreview.net/pdf?id=zatLnLvbs8) · ICML 2024 |
 | Learner | [CoCo-MILP](ml4milp_bench/learner/model/coco_milp.py) | Pu et al. · [CoCo-MILP: Inter-Variable Contrastive and Intra-Constraint Competitive MILP Solution Prediction](https://doi.org/10.1609/aaai.v40i29.39675) · AAAI 2026 |
@@ -43,17 +43,17 @@ Each method links to its implementation. The last column links to the original p
 | Learner | [DiffILO](ml4milp_bench/learner/model/diffilo.py) | Geng et al. · [Differentiable Integer Linear Programming](https://openreview.net/pdf?id=FPfCUJTsCn) · ICLR 2025 |
 | Learner | [DDIM](ml4milp_bench/learner/model/ddim.py) | Zeng et al. · [Effective Generation of Feasible Solutions for Integer Programming via Guided Diffusion](https://doi.org/10.1145/3637528.3671783) · KDD 2024 |
 | Learner | [FMIP](ml4milp_bench/learner/model/fmip.py) | Li et al. · [FMIP: Joint Continuous-Integer Flow for Mixed-Integer Linear Programming](https://openreview.net/pdf?id=kyvW6S0u3z) · ICLR 2026 |
-| Enforcer | [Rounding](ml4milp_bench/enforcer/rounding.py) | [Threshold rounding, §2.4](paper_preview.pdf#page=5) |
-| Enforcer | [Sampling](ml4milp_bench/enforcer/sampling.py) | [Feasibility-first sampling, §2.4](paper_preview.pdf#page=5) |
+| Enforcer | [Rounding](ml4milp_bench/enforcer/rounding.py) | [Threshold rounding, §2.4](https://openreview.net/pdf?id=sksqZDvupj#page=5) |
+| Enforcer | [Sampling](ml4milp_bench/enforcer/sampling.py) | [Feasibility-first sampling, §2.4](https://openreview.net/pdf?id=sksqZDvupj#page=5) |
 | Enforcer | [Predict-and-Search (PS)](ml4milp_bench/enforcer/predict_search.py) | Han et al. · [A GNN-guided Predict-and-Search Framework for Mixed-Integer Linear Programming](https://openreview.net/pdf?id=pHMpgT5xWaE) · ICLR 2023 |
 | Enforcer | [Neural Diving (ND)](ml4milp_bench/enforcer/neural_diving.py) | Nair et al. · [Solving Mixed Integer Programs Using Neural Networks](https://arxiv.org/pdf/2012.13349) · 2021 |
 | Enforcer | [PMVB](ml4milp_bench/enforcer/pmvb.py) | Chen et al. · [Data-driven Mixed Integer Optimization through Probabilistic Multi-variable Branching](https://openreview.net/pdf?id=88SzQMw0pP) · ICML 2026 |
 | Enforcer | [Apollo-MILP](ml4milp_bench/enforcer/apollo.py) | Liu et al. · [Apollo-MILP: An Alternating Prediction-Correction Neural Solving Framework for Mixed-Integer Linear Programming](https://openreview.net/pdf?id=mFY0tPDWK8) · ICLR 2025 |
-| Refiner | [Warm start](ml4milp_bench/refiner/warm_start_solver.py) | [Warm-start solver, Appendix E.1](paper_preview.pdf#page=23) |
+| Refiner | [Warm start](ml4milp_bench/refiner/warm_start_solver.py) | [Warm-start solver, Appendix E.1](https://openreview.net/pdf?id=sksqZDvupj#page=23) |
 | Refiner | [Local branching](ml4milp_bench/refiner/local_branching.py) | Fischetti & Lodi · [Local Branching](https://doi.org/10.1007/s10107-003-0395-5) · Mathematical Programming 2003 |
 | Refiner | [Generic LNS](ml4milp_bench/refiner/generic_lns.py) | Song et al. · [A General Large Neighborhood Search Framework for Solving Integer Linear Programs](https://proceedings.neurips.cc/paper_files/paper/2020/file/e769e03a9d329b2e864b4bf4ff54ff39-Paper.pdf) · NeurIPS 2020 |
 
-The [benchmark DDIM configuration](paper_preview.pdf#page=29) disables additional objective and constraint guidance. The checkpoints below use this configuration.
+The [benchmark DDIM configuration](https://openreview.net/pdf?id=sksqZDvupj#page=29) disables additional objective and constraint guidance. The checkpoints below use this configuration.
 
 ## Installation
 
@@ -289,7 +289,7 @@ PS_K1 = 0.06
 PS_DELTA = 0.30
 ```
 
-Each of the other scripts has its own budget and parameters. For the [paper settings](paper_preview.pdf#page=30), increase `ND_SAMPLE_TIMES` from 2 to 50 and choose the solver time limit for your experiment.
+Each of the other scripts has its own budget and parameters. For the [paper settings](https://openreview.net/pdf?id=sksqZDvupj#page=30), increase `ND_SAMPLE_TIMES` from 2 to 50 and choose the solver time limit for your experiment.
 
 ```python
 # Neural Diving — number of dives and fraction of variables fixed
@@ -337,7 +337,7 @@ REFINER_REPAIR_TIME_LIMIT = 1.0  # seconds per repair
 REFINER_MAX_ITERS = 2
 ```
 
-Each example generates a fresh incumbent. To match the [refinement budgets](paper_preview.pdf#page=30), set `REFINER_TIME_LIMIT = 1000.0`. For LNS, also set `REFINER_REPAIR_TIME_LIMIT = 10.0` and `REFINER_MAX_ITERS = None`.
+Each example generates a fresh incumbent. To match the [refinement budgets](https://openreview.net/pdf?id=sksqZDvupj#page=30), set `REFINER_TIME_LIMIT = 1000.0`. For LNS, also set `REFINER_REPAIR_TIME_LIMIT = 10.0` and `REFINER_MAX_ITERS = None`.
 
 ### Recombine components on another learner or task
 
