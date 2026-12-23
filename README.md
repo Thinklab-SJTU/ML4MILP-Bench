@@ -9,7 +9,7 @@ Official implementation of our **ICLR 2027** paper [**Unify ML4MILP: Disentangle
 [![Datasets](https://img.shields.io/badge/Hugging_Face-Datasets-ffca38)](https://huggingface.co/datasets/ML4CO/ML4MILP-Bench)
 [![Checkpoints](https://img.shields.io/badge/Hugging_Face-Checkpoints-ffca38)](https://huggingface.co/ML4CO/ML4MILP-Bench)
 
-[Methods](#benchmarked-methods) · [Installation](#installation) · [Downloads](#data-and-checkpoints) · [Training](#training) · [Evaluation](#evaluation) · [Search performance](#search-performance) · [Citation](#citation)
+[Methods](#benchmarked-methods) · [Installation](#installation) · [Downloads](#data-and-checkpoints) · [Infrastructure](#benchmark-as-infrastructure) · [Training](#training) · [Evaluation](#evaluation) · [Search performance](#search-performance) · [Citation](#citation)
 
 ---
 
@@ -93,6 +93,91 @@ hf download ML4CO/ML4MILP-Bench --repo-type model --local-dir ckpt
 Each split pairs `instances/instance_*.lp` with `ref_sol_gurobi_3600s/instance_*.sol`. The training splits also contain `ref_solpool_gurobi_1000s_500/` and `conpas_inf_neg_solpool_beta10/`.
 
 DDIM accepts the filenames from the model download directly. If you organize your own weights under `ckpt/ddim/ddim_<task>.ckpt`, the scripts prefer that path. The [generation scripts](generate_scripts) can rebuild labels and solution pools. The released data already include them.
+
+## Benchmark as infrastructure
+
+Use [`ConsoleBase`](ml4milp_bench/console/base.py) to generate a dataset once, share it across learners and compare solvers against the same reference solutions. SC, MIS, CA and CFL share the same instance format, graph features and [evaluation rules](ml4milp_bench/evaluator/base.py).
+
+Run steps 1–3 in order from the repository root in one Python session. This small version of [Appendix J.1–J.2](https://openreview.net/pdf?id=sksqZDvupj#page=51) uses SCIP and needs no dataset download or pretrained weights.
+
+<details>
+<summary><strong>1. Generate and inspect a batch of set covering instances</strong></summary>
+
+```python
+from pathlib import Path
+from ml4milp_bench import ConsoleBase, SCGenerator, ScipSolver
+
+root = Path("data/demo_sc")
+console = ConsoleBase(
+    task_type="SC",
+    generator=SCGenerator(n_constr=200, n_vars=400, density=0.05, seed=0),
+)
+console.generate(num_samples=4)
+console.summary()
+print(len(console), console[0].name, console[0].A_shape)
+```
+
+The first instance is `instance_0` with a 200 × 400 constraint matrix. To change tasks, pair `"MIS"` with `MISGenerator`, `"CA"` with `CAGenerator` or `"CFL"` with `CFLGenerator`. The remaining steps use the same console methods.
+
+</details>
+
+<details>
+<summary><strong>2. Solve for references and cache the labeled graphs</strong></summary>
+
+```python
+console.set_solver(ScipSolver(time_limit=60, mip_gap=0.0, threads=1, seed=0))
+console.solve(sol_as="ref_sol", sol_dir=root / "ref_sol_scip_60s")
+assert all(inst.ref_sol is not None for inst in console.instances)
+
+for inst in console.instances:
+    inst.to_leq_inplace()  # Match the Ax <= b convention used by from_lp and from_mps.
+console.to_bipartite()
+console.to_npz(root / "labeled.npz")
+```
+
+Each successful solve writes a matching `instance_*.sol`. A time limit alone does not guarantee optimality. Check each instance's `solve_stats["status"]` before treating its reference as optimal.
+
+The NPZ file stores the instances, reference solutions and [bipartite graph features](ml4milp_bench/utils/milp_data.py) together. Each learner can reuse them without parsing LP files or solving again.
+
+</details>
+
+<details>
+<summary><strong>3. Reload the data and evaluate a candidate solver</strong></summary>
+
+```python
+console.clear()  # Loading appends instances to the console.
+console.from_npz(root / "labeled.npz")
+batch = console.get_batch(indices=[0, 1])
+print(batch["var_x"].shape, batch["con_x"].shape, batch["edge_index"].shape)
+# (800, 8) (400, 5) (2, 8000)
+
+console.set_solver(ScipSolver(time_limit=1, threads=1, seed=0))
+console.solve(sol_as="sol")
+metrics = console.evaluate()
+print(metrics["n_feasible"], metrics["gap_mean"], metrics["fqs_mean"])
+```
+
+The candidate goes into `sol`, leaving `ref_sol` intact. The evaluator checks constraints, bounds and integrality, then reports the gap on feasible solutions and the feasible quality score (FQS). To compare backends, rerun this step with [`GurobiSolver`, `CoptSolver` or `CplexSolver`](ml4milp_bench/solver) and keep the time limit, thread count and seed fixed.
+
+</details>
+
+<details>
+<summary><strong>Optional. Exchange LP or MPS files with other tools</strong></summary>
+
+After step 2, export each model and its reference solution under the same filename stem. The LP and MPS writers require a working Gurobi installation.
+
+```python
+folder = root / "lp"
+console.to_lp(folder, write_sol="ref_sol")
+
+loaded = ConsoleBase(task_type=console.task_type)
+loaded.from_lp(folder, sol_dir=folder, sol_as="ref_sol")
+loaded.summary()
+```
+
+For MPS, use `to_mps` and `from_mps`. For the released splits, point `from_lp` at `instances/` and `sol_dir` at `ref_sol_gurobi_3600s/`. Omit `sol_dir` to load unlabeled models.
+
+</details>
 
 ## Training
 
@@ -366,17 +451,23 @@ python test_scripts/diffilo/test_diffilo_ca_raw.py
 
 Each panel holds the learner and task fixed. Lower curves indicate smaller average primal gaps. The dashed red line shows Gurobi running from scratch. Both comparisons use Gurobi as the backend. Select a figure to view it at full resolution.
 
-### Enforcers
+<details>
+<summary><strong>Figure 17 · Enforcers</strong> · Predict-and-Search, Neural Diving, PMVB and Apollo-MILP</summary>
 
 [![Figure 17. Average primal gap over time for Predict-and-Search, Neural Diving, PMVB and Apollo-MILP across eight learners on SC, MIS, CA and CFL.](assets/fig17_enforcers.png)](assets/fig17_enforcers.png)
 
 **Figure 17.** Each enforcer uses the same learner scores. The insets show how the gaps change from 100 to 1,000 seconds on SC and CA, and from 10 to 100 seconds on MIS and CFL.
 
-### Refiners
+</details>
+
+<details>
+<summary><strong>Figure 18 · Refiners</strong> · Warm start, local branching and three LNS policies</summary>
 
 [![Figure 18. Average primal gap over time for warm start, local branching and three LNS policies across eight learners on SC, MIS, CA and CFL.](assets/fig18_refiners.png)](assets/fig18_refiners.png)
 
 **Figure 18.** Each refiner starts from the same feasible solution for a given learner and instance. The three LNS curves compare random, partition-based and graph-based neighborhoods.
+
+</details>
 
 <a name="nco-benchmarks"></a>
 
