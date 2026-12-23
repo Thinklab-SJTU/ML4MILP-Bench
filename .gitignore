@@ -1,0 +1,35 @@
+# Local downloads and experiment outputs
+/data/
+/ckpt/
+/data_new/
+/train_ckpts/
+/test_results/
+*.ckpt
+*.pt
+*.pkl
+*.pickle
+*.npz
+*.lp
+*.mps
+*.sol
+*.lp.gz
+*.mps.gz
+wandb/
+lightning_logs/
+log/
+*.log
+*.out
+
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+.venv/
+.env
+.vscode/
+.idea/
+.DS_Store

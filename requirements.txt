@@ -1,0 +1,18 @@
+# Python 3.11, Linux. Install the matching PyG wheels as shown in README.md.
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.8.0
+torch==2.1.0
+pytorch-lightning==2.1.0
+torchmetrics==1.5.2
+ml4co-kit==0.4.2
+wandb==0.20.0
+rich==15.0.0
+gurobipy==13.0.1
+pyscipopt==5.6.0
+coptpy==9.0.1
+cplex==22.2.0.1
+huggingface-hub==0.36.0
+ortools==9.14.6206
+pyvrp==0.12.1
+setuptools>=75,<81
